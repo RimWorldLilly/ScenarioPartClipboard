@@ -6,7 +6,39 @@
   <supportedVersions>
     <li>1.7</li>
   </supportedVersions>
-  <description>Adds per-part copy, paste, and duplicate controls to the scenario editor.
+  <description>RimWorld 1.7 시나리오 편집기에서 각 시나리오 항목(ScenPart)을 복사하고, 붙여넣거나 복제하며, 드래그로 순서를 조정할 수 있는 편의 모드입니다.
 
-AI로 대충 만듬</description>
-<modVersion>1.0.8</modVersion></ModMetaData>
+[주요 기능]
+• 각 시나리오 항목 제목줄에 복사, 붙여넣기, 복제 아이콘과 드래그 핸들을 추가합니다.
+• 복사한 항목은 모드 내부 임시 클립보드에 보관되며, 선택한 항목 바로 아래에 붙여넣을 수 있습니다.
+• 복제 기능은 선택한 항목을 새 항목으로 만들어 바로 아래에 삽입합니다.
+• 드래그 핸들을 다른 항목 제목줄의 위쪽 또는 아래쪽에 놓아 항목 순서를 이동할 수 있습니다.
+• 이동 가능 여부와 순서는 RimWorld 기본 시나리오의 재정렬 규칙을 따릅니다.
+
+[복사 및 복제 시 참고 사항]
+• 임시 클립보드는 Windows 클립보드가 아니라 게임 실행 중 모드가 사용하는 메모리상의 클립보드입니다.
+• 복제 시 항목의 필드를 복사하고 리스트, 배열, 딕셔너리 등의 컬렉션 컨테이너는 별도로 만듭니다. 다만 컬렉션 내부 요소나 사용자 정의 객체까지 깊은 복사하지는 않으므로 일부 객체 참조는 원본과 공유될 수 있습니다.
+• 생성 또는 필드 복사에 실패하는 일부 항목은 복제할 수 없습니다. 실패 메시지와 자세한 예외는 Player.log에서 확인할 수 있습니다.
+• Harmony 패치를 사용하며, 별도의 게임플레이 모드를 추가로 요구하지 않습니다.
+
+English
+A quality-of-life mod for the RimWorld 1.7 scenario editor. It adds per-part Copy, Paste, Duplicate, and drag-to-reorder controls.
+
+[Features]
+• Adds Copy, Paste, and Duplicate icon buttons plus a drag handle to each scenario-part header.
+• Copies a scenario part to an in-memory mod clipboard and inserts it immediately below the selected part when pasted.
+• Duplicates the selected part and inserts the new part directly below the original.
+• Drag a part above or below another part to change its position.
+• Reordering follows the vanilla scenario editor's reorder restrictions.
+
+[Copying limitations]
+• The clipboard is internal to the running game; it is not the Windows clipboard and is not persistent storage.
+• Cloning creates new collection containers for lists, arrays, and dictionaries, but does not deep-copy objects contained inside them. Some nested objects may therefore remain shared with the original.
+• A part that cannot be instantiated or whose fields cannot be copied may fail to clone. Check Player.log for details.
+• Uses Harmony patches and does not require any separate gameplay mod.
+
+자세한 기능과 사용법(한국어): https://github.com/RimWorldLilly/ScenarioPartClipboard/blob/main/README_KO.md
+More details: https://github.com/RimWorldLilly/ScenarioPartClipboard#readme
+Source code: https://github.com/RimWorldLilly/ScenarioPartClipboard</description>
+  <modVersion>1.0.9</modVersion>
+</ModMetaData>
