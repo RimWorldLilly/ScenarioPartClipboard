@@ -6,39 +6,36 @@
   <supportedVersions>
     <li>1.7</li>
   </supportedVersions>
-  <description>RimWorld 1.7 시나리오 편집기에서 각 시나리오 항목(ScenPart)을 복사하고, 붙여넣거나 복제하며, 드래그로 순서를 조정할 수 있는 편의 모드입니다.
+  <description>RimWorld 1.7 시나리오 편집기에서 시나리오 항목(ScenPart)을 복사·붙여넣기·복제하고, 드래그로 순서를 조정할 수 있게 해 주는 편의 모드입니다. 반복적인 시나리오 설정 작업을 줄이고 기존 항목을 바탕으로 비슷한 항목을 빠르게 구성할 수 있습니다.
 
-[주요 기능]
-• 각 시나리오 항목 제목줄에 복사, 붙여넣기, 복제 아이콘과 드래그 핸들을 추가합니다.
-• 복사한 항목은 모드 내부 임시 클립보드에 보관되며, 선택한 항목 바로 아래에 붙여넣을 수 있습니다.
-• 복제 기능은 선택한 항목을 새 항목으로 만들어 바로 아래에 삽입합니다.
-• 드래그 핸들을 다른 항목 제목줄의 위쪽 또는 아래쪽에 놓아 항목 순서를 이동할 수 있습니다.
-• 이동 가능 여부와 순서는 RimWorld 기본 시나리오의 재정렬 규칙을 따릅니다.
+[사용 방법]
+• 시나리오 편집기의 각 시나리오 항목 제목줄에 추가되는 아이콘 버튼을 사용합니다.
+• Copy: 선택한 항목을 모드 내부 임시 클립보드에 복사합니다. 복사한 항목은 게임이 실행 중인 동안 보관됩니다.
+• Paste: 임시 클립보드에 보관된 항목을 현재 선택한 항목 바로 아래에 삽입합니다. 클립보드가 비어 있으면 붙여넣지 않고 안내 메시지를 표시합니다.
+• Duplicate: 현재 선택한 항목을 복제해 원본 바로 아래에 새 항목을 삽입합니다. Copy를 먼저 누르지 않아도 사용할 수 있습니다.
+• Drag: 드래그 핸들을 잡고 이동할 대상 항목 제목줄의 위쪽 또는 아래쪽 영역에 놓으면 해당 위치로 이동합니다. 드래그 핸들은 바닐라 시나리오에서 위/아래 중 한 방향이라도 이동할 수 있는 항목에만 표시됩니다. 실제 이동 가능 여부와 순서는 RimWorld 기본 시나리오 편집기의 재정렬 규칙을 따릅니다.
 
-[복사 및 복제 시 참고 사항]
-• 임시 클립보드는 Windows 클립보드가 아니라 게임 실행 중 모드가 사용하는 메모리상의 클립보드입니다.
-• 복제 시 항목의 필드를 복사하고 리스트, 배열, 딕셔너리 등의 컬렉션 컨테이너는 별도로 만듭니다. 다만 컬렉션 내부 요소나 사용자 정의 객체까지 깊은 복사하지는 않으므로 일부 객체 참조는 원본과 공유될 수 있습니다.
-• 생성 또는 필드 복사에 실패하는 일부 항목은 복제할 수 없습니다. 실패 메시지와 자세한 예외는 Player.log에서 확인할 수 있습니다.
-• Harmony 패치를 사용하며, 별도의 게임플레이 모드를 추가로 요구하지 않습니다.
+[복사 및 복제의 동작과 제한]
+• 임시 클립보드는 Windows 클립보드가 아니며 파일로 저장되지 않습니다. 게임을 종료하면 내용이 사라집니다.
+• 항목 복제에는 리플렉션을 사용해 새 ScenPart 인스턴스를 만들고 원본의 변경 가능한 인스턴스 필드를 복사합니다. 배열, 리스트, 딕셔너리는 별도의 컨테이너로 복사하지만 내부 요소나 사용자 정의 객체까지 재귀적으로 복사하지는 않습니다. 따라서 컬렉션 내부의 객체나 중첩된 참조는 원본과 공유될 수 있습니다.
+• 생성할 수 없거나 필드 복사 과정에서 오류가 발생하는 일부 시나리오 항목은 복사·붙여넣기·복제에 실패할 수 있습니다. 실패하면 안내 메시지가 표시되며, 구체적인 예외 내용은 Player.log에서 확인할 수 있습니다.
+• 이 모드는 시나리오 항목 자체나 새로운 게임플레이 규칙을 추가하지 않고 편집 작업을 보조합니다. Harmony를 사용하며, Harmony 외에 별도의 게임플레이 모드를 요구하지 않습니다.
 
 English
-A quality-of-life mod for the RimWorld 1.7 scenario editor. It adds per-part Copy, Paste, Duplicate, and drag-to-reorder controls.
+A quality-of-life mod for the RimWorld 1.7 scenario editor. It adds Copy, Paste, Duplicate, and drag-to-reorder controls to scenario-part headers.
 
-[Features]
-• Adds Copy, Paste, and Duplicate icon buttons plus a drag handle to each scenario-part header.
-• Copies a scenario part to an in-memory mod clipboard and inserts it immediately below the selected part when pasted.
-• Duplicates the selected part and inserts the new part directly below the original.
-• Drag a part above or below another part to change its position.
-• Reordering follows the vanilla scenario editor's reorder restrictions.
+[How to use]
+• Copy stores a clone of the selected scenario part in the mod's temporary in-memory clipboard.
+• Paste inserts a new clone from that clipboard directly below the selected part. An empty clipboard displays a message instead of inserting anything.
+• Duplicate clones the selected part and inserts it immediately below the original; copying first is not required.
+• Drag the handle and drop on the upper or lower area of another part's header to move it. The handle is shown only when vanilla allows the part to move in at least one direction, and the final reorder follows the vanilla scenario editor's restrictions.
 
-[Copying limitations]
-• The clipboard is internal to the running game; it is not the Windows clipboard and is not persistent storage.
-• Cloning creates new collection containers for lists, arrays, and dictionaries, but does not deep-copy objects contained inside them. Some nested objects may therefore remain shared with the original.
-• A part that cannot be instantiated or whose fields cannot be copied may fail to clone. Check Player.log for details.
-• Uses Harmony patches and does not require any separate gameplay mod.
+[Clipboard and cloning limitations]
+• The clipboard is internal to the running game, not the Windows clipboard or persistent file storage. Its contents are cleared when the game closes.
+• Cloning creates a new ScenPart instance and copies its mutable instance fields through reflection. Arrays, lists, and dictionaries receive new container instances, but their contents are not recursively deep-copied. Nested objects and collection elements may still be shared with the original.
+• Some scenario parts may fail to clone if they cannot be instantiated or their fields cannot be copied. A message is shown; check Player.log for the exception details.
+• This mod provides scenario-editor utilities and does not add scenario parts or gameplay rules. Harmony is required; no separate gameplay mod is required.
 
-자세한 기능과 사용법(한국어): https://github.com/RimWorldLilly/ScenarioPartClipboard/blob/main/README_KO.md
-More details: https://github.com/RimWorldLilly/ScenarioPartClipboard#readme
-Source code: https://github.com/RimWorldLilly/ScenarioPartClipboard</description>
-  <modVersion>1.0.9</modVersion>
+More details &amp; source code: https://github.com/RimWorldLilly/ScenarioPartClipboard#readme</description>
+  <modVersion IgnoreIfNoMatchingField="True">1.0.10</modVersion>
 </ModMetaData>
