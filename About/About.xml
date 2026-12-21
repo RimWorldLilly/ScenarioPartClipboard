@@ -1,8 +1,9 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <ModMetaData>
   <name>Scenario Part Clipboard</name>
   <author>ChatGPT</author>
   <packageId>chatgpt.scenariopartclipboard</packageId>
+  <modIconPath>Lilly_64</modIconPath>
   <supportedVersions>
     <li>1.7</li>
   </supportedVersions>
@@ -37,5 +38,5 @@ A quality-of-life mod for the RimWorld 1.7 scenario editor. It adds Copy, Paste,
 • This mod provides scenario-editor utilities and does not add scenario parts or gameplay rules. Harmony is required; no separate gameplay mod is required.
 
 More details &amp; source code: https://github.com/RimWorldLilly/ScenarioPartClipboard#readme</description>
-  <modVersion IgnoreIfNoMatchingField="True">1.0.10</modVersion>
+  <modVersion IgnoreIfNoMatchingField="True">1.0.11</modVersion>
 </ModMetaData>
