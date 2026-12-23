@@ -2,8 +2,10 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using HarmonyLib;
 using RimWorld;
+using RimWorld.Planet;
 using UnityEngine;
 using Verse;
 
@@ -257,12 +259,15 @@ namespace ScenarioPartClipboard
             try
             {
                 ScenPart clone = (ScenPart)Activator.CreateInstance(source.GetType(), true);
-                CopyFields(source, clone);
+                Dictionary<object, object> visited =
+                    new Dictionary<object, object>(ReferenceEqualityComparer.Instance);
+                visited[source] = clone;
+                CopyFields(source, clone, visited);
                 return clone;
             }
             catch (Exception exception)
             {
-                Log.Warning("[Scenario Part Clipboard] Could not clone " +
+                Log.Warning("[Scenario Part Clipboard] Could not deep-clone " +
                             source.GetType().FullName + ": " + exception);
                 Messages.Message("This scenario part could not be cloned. Check Player.log.",
                     MessageTypeDefOf.RejectInput, false);
@@ -270,54 +275,259 @@ namespace ScenarioPartClipboard
             }
         }
 
-        private static void CopyFields(ScenPart source, ScenPart target)
+        private static void CopyFields(
+            object source,
+            object target,
+            Dictionary<object, object> visited)
         {
             for (Type type = source.GetType();
-                 type != null && typeof(ScenPart).IsAssignableFrom(type);
+                 type != null && type != typeof(object);
                  type = type.BaseType)
             {
                 FieldInfo[] fields = type.GetFields(
                     BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic |
                     BindingFlags.DeclaredOnly);
+
                 foreach (FieldInfo field in fields)
                 {
-                    if (field.IsStatic || field.IsInitOnly)
+                    if (field.IsStatic)
                         continue;
 
                     object value = field.GetValue(source);
-                    field.SetValue(target, CopyCollection(value));
+                    object cloneValue = DeepClone(value, visited);
+                    try
+                    {
+                        field.SetValue(target, cloneValue);
+                    }
+                    catch (Exception exception)
+                    {
+                        throw new InvalidOperationException(
+                            "Could not copy field " + type.FullName + "." + field.Name, exception);
+                    }
                 }
             }
         }
 
-        private static object CopyCollection(object value)
+        private static object DeepClone(object value, Dictionary<object, object> visited)
         {
             if (value == null)
                 return null;
 
+            Type type = value.GetType();
+            if (IsSharedReference(value, type))
+                return value;
+
+            if (type.IsPrimitive || type.IsEnum || type == typeof(string) ||
+                type == typeof(decimal) || type == typeof(DateTime) ||
+                type == typeof(TimeSpan) || type == typeof(Guid) ||
+                value is Type || typeof(Delegate).IsAssignableFrom(type) ||
+                typeof(MemberInfo).IsAssignableFrom(type) || type.IsPointer)
+                return value;
+
+            object existing;
+            if (!type.IsValueType && visited.TryGetValue(value, out existing))
+                return existing;
+
             Array array = value as Array;
             if (array != null)
-                return array.Clone();
+                return CloneArray(array, visited);
 
             IDictionary dictionary = value as IDictionary;
             if (dictionary != null)
-            {
-                IDictionary copy = (IDictionary)Activator.CreateInstance(value.GetType());
-                foreach (DictionaryEntry entry in dictionary)
-                    copy.Add(entry.Key, entry.Value);
-                return copy;
-            }
+                return CloneDictionary(dictionary, visited);
 
             IList list = value as IList;
             if (list != null)
+                return CloneList(list, visited);
+
+            Type collectionInterface = FindGenericInterface(type, typeof(ICollection<>));
+            if (collectionInterface != null && value is IEnumerable)
+                return CloneGenericCollection((IEnumerable)value, type, collectionInterface, visited);
+
+            string valueNamespace = type.Namespace ?? string.Empty;
+            if (valueNamespace == "System" ||
+                valueNamespace.StartsWith("System.", StringComparison.Ordinal))
+                return value;
+
+            // For ordinary mod-owned data objects, begin with a shallow instance
+            // copy, then recursively replace each instance field. A visited map
+            // preserves cycles and shared-object relationships within the clone.
+            object clone = MemberwiseCloneMethod.Invoke(value, null);
+            if (!type.IsValueType)
+                visited[value] = clone;
+            CopyFields(value, clone, visited);
+            return clone;
+        }
+
+        private static readonly MethodInfo MemberwiseCloneMethod =
+            typeof(object).GetMethod("MemberwiseClone", BindingFlags.Instance | BindingFlags.NonPublic);
+
+        private static bool IsSharedReference(object value, Type type)
+        {
+            if (type.IsValueType)
+                return false;
+
+            if (value is UnityEngine.Object ||
+                value is Def ||
+                value is Thing ||
+                value is ThingComp ||
+                value is Map ||
+                value is Game ||
+                value is World ||
+                value is WorldObject ||
+                value is Scenario ||
+                value is Faction ||
+                value is Assembly)
+                return true;
+
+            string ns = type.Namespace ?? string.Empty;
+            // Verse/RimWorld engine objects are runtime-owned. Defs, Things,
+            // components and world/map state must remain references, not clones.
+            if (ns == "Verse" || ns.StartsWith("Verse.", StringComparison.Ordinal) ||
+                ns == "RimWorld" || ns.StartsWith("RimWorld.", StringComparison.Ordinal) ||
+                ns.StartsWith("UnityEngine", StringComparison.Ordinal))
+                return true;
+
+            return false;
+        }
+
+        private static Array CloneArray(Array source, Dictionary<object, object> visited)
+        {
+            int rank = source.Rank;
+            int[] lengths = new int[rank];
+            int[] lowerBounds = new int[rank];
+            for (int i = 0; i < rank; i++)
             {
-                IList copy = (IList)Activator.CreateInstance(value.GetType());
-                foreach (object item in list)
-                    copy.Add(item);
-                return copy;
+                lengths[i] = source.GetLength(i);
+                lowerBounds[i] = source.GetLowerBound(i);
             }
 
-            return value;
+            Array clone = rank == 1 && lowerBounds[0] == 0
+                ? Array.CreateInstance(source.GetType().GetElementType(), lengths[0])
+                : Array.CreateInstance(source.GetType().GetElementType(), lengths, lowerBounds);
+            visited[source] = clone;
+            if (source.Length == 0)
+                return clone;
+
+            int[] indices = (int[])lowerBounds.Clone();
+            while (true)
+            {
+                clone.SetValue(DeepClone(source.GetValue(indices), visited), indices);
+
+                int dimension = rank - 1;
+                while (dimension >= 0)
+                {
+                    indices[dimension]++;
+                    if (indices[dimension] <= source.GetUpperBound(dimension))
+                        break;
+                    indices[dimension] = source.GetLowerBound(dimension);
+                    dimension--;
+                }
+
+                if (dimension < 0)
+                    break;
+            }
+
+            return clone;
+        }
+
+        private static IDictionary CloneDictionary(
+            IDictionary source,
+            Dictionary<object, object> visited)
+        {
+            IDictionary clone;
+            try
+            {
+                clone = (IDictionary)Activator.CreateInstance(source.GetType(), true);
+            }
+            catch (Exception exception)
+            {
+                throw new InvalidOperationException(
+                    "Could not create dictionary type " + source.GetType().FullName, exception);
+            }
+
+            visited[source] = clone;
+            foreach (DictionaryEntry entry in source)
+                clone.Add(DeepClone(entry.Key, visited), DeepClone(entry.Value, visited));
+            return clone;
+        }
+
+        private static IList CloneList(IList source, Dictionary<object, object> visited)
+        {
+            IList clone;
+            try
+            {
+                clone = (IList)Activator.CreateInstance(source.GetType(), true);
+            }
+            catch (Exception exception)
+            {
+                throw new InvalidOperationException(
+                    "Could not create list type " + source.GetType().FullName, exception);
+            }
+
+            visited[source] = clone;
+            foreach (object item in source)
+                clone.Add(DeepClone(item, visited));
+            return clone;
+        }
+
+        private static object CloneGenericCollection(
+            IEnumerable source,
+            Type collectionType,
+            Type collectionInterface,
+            Dictionary<object, object> visited)
+        {
+            object clone;
+            try
+            {
+                clone = Activator.CreateInstance(collectionType, true);
+            }
+            catch (Exception exception)
+            {
+                throw new InvalidOperationException(
+                    "Could not create collection type " + collectionType.FullName, exception);
+            }
+
+            visited[source] = clone;
+            MethodInfo add = collectionInterface.GetMethod("Add");
+            if (add == null)
+                throw new InvalidOperationException("Collection has no Add method: " + collectionType.FullName);
+
+            foreach (object item in source)
+                add.Invoke(clone, new[] { DeepClone(item, visited) });
+            return clone;
+        }
+
+        private static Type FindGenericInterface(Type type, Type genericDefinition)
+        {
+            if (type.IsGenericType && type.GetGenericTypeDefinition() == genericDefinition)
+                return type;
+
+            Type[] interfaces = type.GetInterfaces();
+            for (int i = 0; i < interfaces.Length; i++)
+            {
+                Type candidate = interfaces[i];
+                if (candidate.IsGenericType && candidate.GetGenericTypeDefinition() == genericDefinition)
+                    return candidate;
+            }
+
+            return null;
+        }
+
+        private sealed class ReferenceEqualityComparer : IEqualityComparer<object>
+        {
+            internal static readonly ReferenceEqualityComparer Instance =
+                new ReferenceEqualityComparer();
+
+            public new bool Equals(object x, object y)
+            {
+                return ReferenceEquals(x, y);
+            }
+
+            public int GetHashCode(object obj)
+            {
+                return RuntimeHelpers.GetHashCode(obj);
+            }
         }
     }
 }

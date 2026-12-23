@@ -1,20 +1,28 @@
+[AI work guide](AI_WORK_GUIDE.md) | [Shared development rules](https://github.com/RimWorldLilly/RimWorldModBase/blob/master/README.MD)
+
+[한국어](README_KO.md) | [English](README.md)
+
 # Scenario Part Clipboard
 
-A quality-of-life mod for the **RimWorld 1.7** scenario editor. It adds controls to copy, paste, duplicate, and reorder individual scenario parts without changing the scenario's gameplay rules.
+A quality-of-life mod for the **RimWorld 1.7** scenario editor. It adds Copy, Paste, Duplicate, and drag-to-reorder controls to scenario-part headers.
 
 ## Features
 
-- **Copy:** Clone the selected scenario part into a temporary in-memory clipboard.
-- **Paste:** Insert a clone from the clipboard immediately below the selected part.
-- **Duplicate:** Clone the selected part and insert it directly below the original.
-- **Drag to reorder:** Move a part by dragging its handle and dropping on the upper or lower area of another part's header. Reordering follows the vanilla scenario editor's restrictions.
+- **Copy:** Clone a scenario part into a temporary in-memory clipboard.
+- **Paste:** Insert a new clone below the selected scenario part.
+- **Duplicate:** Clone the selected scenario part directly below its original.
+- **Drag to reorder:** Move a part using the vanilla scenario editor's reorder restrictions.
 
-The clipboard exists only while the game is running. Cloning creates new collection containers for arrays, lists, and dictionaries, but does not recursively deep-copy their contents; nested object references may remain shared. Some custom scenario parts may not be cloneable, with details written to Player.log.
+## Cloning behavior
 
-## 한국어 문서
+The mod recursively clones arrays, dictionaries, lists, generic collections, and ordinary mod-owned data objects. A reference map preserves cycles and shared references within the cloned graph, preventing recursive loops while ensuring cloned mutable data is independent from the original.
 
-자세한 사용 방법과 테스트 체크리스트는 [README_KO.md](README_KO.md)를 참고하세요.
+Engine-owned objects are deliberately preserved as references. This includes Defs, Things, components, maps, worlds, factions, Scenarios, Unity objects, and types from the Verse/RimWorld runtime namespaces. Delegates, reflection metadata, and immutable primitive/value data are also preserved.
 
-## Source
+Some custom collection types without a usable parameterless constructor or fields that cannot be assigned may fail to clone. The operation is rejected with a message and details in Player.log rather than silently claiming the clone is independent.
 
-The C# implementation is in [Source/ScenarioPartClipboard.cs](Source/ScenarioPartClipboard.cs). The mod uses Harmony and does not require a separate gameplay mod.
+The clipboard exists only while the game is running. It is not the Windows clipboard or persistent file storage.
+
+## Build
+
+Run `Build.bat` from the mod root. The project targets .NET 10 and references RimWorld 1.7 `Assembly-CSharp.dll`, `UnityStubs.dll`, and Harmony 3.0. The output is `Assemblies/ScenarioPartClipboard.dll`.
