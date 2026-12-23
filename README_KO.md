@@ -24,3 +24,7 @@
 - 중첩 객체와 순환 참조 복제
 - Def, Thing 및 기타 엔진 객체 참조 유지
 - 빈 클립보드 붙여넣기와 드래그 재정렬 제한
+
+## GitHub Actions 빌드
+
+브랜치에 push하거나 수동 실행하면 Windows 러너와 .NET SDK 10으로 Release 빌드를 수행합니다. 참조 DLL은 `RimWorldModBase/dll`에서 가져오며, 빌드 결과가 변경된 경우에만 `Assemblies/ScenarioPartClipboard.dll`을 같은 브랜치에 커밋합니다. DLL 빌드 커밋에는 About 버전과 CHANGELOG 갱신도 포함되며 `[skip ci]`로 재실행을 방지합니다.

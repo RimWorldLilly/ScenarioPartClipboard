@@ -26,3 +26,7 @@ The clipboard exists only while the game is running. It is not the Windows clipb
 ## Build
 
 Run `Build.bat` from the mod root. The project targets .NET 10 and references RimWorld 1.7 `Assembly-CSharp.dll`, `UnityStubs.dll`, and Harmony 3.0. The output is `Assemblies/ScenarioPartClipboard.dll`.
+
+## GitHub Actions build
+
+Every branch push and manual workflow run builds the Release DLL on `windows-latest` with .NET SDK 10. CI uses the three reference assemblies from `RimWorldModBase/dll`. When the generated DLL differs, only `Assemblies/ScenarioPartClipboard.dll` is committed back to the same branch; About version and CHANGELOG are updated in that build commit.
