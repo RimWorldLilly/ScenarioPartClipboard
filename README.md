@@ -11,7 +11,7 @@ A quality-of-life mod for the **RimWorld 1.7** scenario editor. It adds Copy, Pa
 - **Copy:** Clone a scenario part into a temporary in-memory clipboard.
 - **Paste:** Insert a new clone below the selected scenario part.
 - **Duplicate:** Clone the selected scenario part directly below its original.
-- **Drag to reorder:** Move a part using the vanilla scenario editor's reorder restrictions.
+- **Drag to reorder:** Move a part using the vanilla scenario editor's reorder restrictions. While dragging, the source row is highlighted in blue and a gold line shows whether the part will be inserted above or below the row under the pointer.
 
 ## Cloning behavior
 

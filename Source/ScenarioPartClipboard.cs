@@ -39,6 +39,7 @@ namespace ScenarioPartClipboard
 
         private static void Prefix(object[] __args, out Scenario __state)
         {
+            ScenarioPartDragState.BeginFrame();
             __state = currentScenario;
             currentScenario = null;
             foreach (object argument in __args)
@@ -68,6 +69,12 @@ namespace ScenarioPartClipboard
     {
         private static readonly FieldInfo ScenarioPartsField = AccessTools.Field(typeof(Scenario), "parts");
 
+        private static readonly Color DraggedPartFill = new Color(0.12f, 0.42f, 0.78f, 0.24f);
+        private static readonly Color DraggedPartOutline = new Color(0.35f, 0.72f, 1f, 0.95f);
+        private static readonly Color DraggedHandleColor = new Color(0.45f, 0.86f, 1f, 1f);
+        private static readonly Color DropMarkerFill = new Color(1f, 0.68f, 0.12f, 1f);
+        private static readonly Color DropMarkerOutline = new Color(1f, 0.9f, 0.48f, 1f);
+
         private static void Postfix(ScenPart __0, Rect __result)
         {
             Scenario scenario = ScenarioEditorContextPatch.CurrentScenario;
@@ -78,10 +85,26 @@ namespace ScenarioPartClipboard
             if (parts == null || !parts.Contains(__0))
                 return;
 
+            // GetScenPartRect returns only the right half of the complete row.
+            // Reconstruct the full row so drag feedback covers the source and target clearly.
+            Rect rowRect = new Rect(
+                __result.x - __result.width,
+                __result.y,
+                __result.width * 2f,
+                __result.height);
+            bool isDraggedPart = ScenarioPartDragState.IsDraggingPart(__0, scenario);
+            if (isDraggedPart)
+            {
+                Widgets.DrawBoxSolidWithOutline(
+                    rowRect,
+                    DraggedPartFill,
+                    DraggedPartOutline,
+                    2);
+            }
+
             const float buttonSize = 20f;
             const float buttonGap = 2f;
-            float rowLeft = __result.x - __result.width;
-            float controlsLeft = rowLeft + 72f;
+            float controlsLeft = rowRect.x + 72f;
             Rect dragRect = new Rect(controlsLeft, __result.y + 2f, buttonSize, buttonSize);
             Rect copyRect = new Rect(dragRect.xMax + buttonGap, dragRect.y, buttonSize, buttonSize);
             Rect pasteRect = new Rect(copyRect.xMax + buttonGap, dragRect.y, buttonSize, buttonSize);
@@ -99,22 +122,50 @@ namespace ScenarioPartClipboard
             if (scenario.CanReorder(__0, ReorderDirection.Up) ||
                 scenario.CanReorder(__0, ReorderDirection.Down))
             {
-                Widgets.DraggableResult dragResult =
-                    Widgets.ButtonImageDraggable(dragRect, TexButton.DragHash);
+                Widgets.DraggableResult dragResult = Widgets.ButtonImageDraggable(
+                    dragRect,
+                    TexButton.DragHash,
+                    isDraggedPart ? DraggedHandleColor : Color.white);
                 if (dragResult == Widgets.DraggableResult.Dragged)
                     ScenarioPartDragState.Begin(__0, scenario);
+            }
 
+            // Hover feedback is evaluated for every scenario row, including rows that
+            // cannot themselves be reordered, so they can still be valid drop targets.
+            if (ScenarioPartDragState.IsDraggingIn(scenario) &&
+                !isDraggedPart)
+            {
                 Event currentEvent = Event.current;
-                if (ScenarioPartDragState.IsDragging &&
-                    Input.GetMouseButtonUp(0) &&
+                bool mouseHeld = Input.GetMouseButton(0);
+                bool mouseReleased = Input.GetMouseButtonUp(0);
+                if ((mouseHeld || mouseReleased) &&
                     currentEvent != null &&
-                    currentEvent.mousePosition.y >= __result.y &&
-                    currentEvent.mousePosition.y <= __result.yMax)
+                    rowRect.Contains(currentEvent.mousePosition))
                 {
-                    ScenarioPartDragState.QueueDropOn(
-                        __0,
-                        scenario,
-                        currentEvent.mousePosition.y >= __result.center.y);
+                    bool afterTarget = currentEvent.mousePosition.y >= rowRect.center.y;
+                    ScenarioPartDragState.SetHoverTarget(__0, scenario, afterTarget);
+
+                    bool markerAfterTarget;
+                    if (ScenarioPartDragState.IsHoverTarget(__0, scenario, out markerAfterTarget))
+                    {
+                        const float markerHeight = 4f;
+                        float markerY = markerAfterTarget
+                            ? rowRect.yMax - markerHeight / 2f
+                            : rowRect.y - markerHeight / 2f;
+                        Rect markerRect = new Rect(
+                            rowRect.x,
+                            markerY,
+                            rowRect.width,
+                            markerHeight);
+                        Widgets.DrawBoxSolidWithOutline(
+                            markerRect,
+                            DropMarkerFill,
+                            DropMarkerOutline,
+                            1);
+                    }
+
+                    if (mouseReleased)
+                        ScenarioPartDragState.QueueDropOn(__0, scenario, afterTarget);
                 }
             }
         }
@@ -131,6 +182,8 @@ namespace ScenarioPartClipboard
     {
         private static ScenPart draggedPart;
         private static Scenario draggedScenario;
+        private static ScenPart hoveredTarget;
+        private static bool hoverAfterTarget;
         private static ScenPart pendingTarget;
         private static bool pendingAfterTarget;
 
@@ -139,10 +192,47 @@ namespace ScenarioPartClipboard
             get { return draggedPart != null; }
         }
 
+        internal static void BeginFrame()
+        {
+            hoveredTarget = null;
+            hoverAfterTarget = false;
+
+            // Recover cleanly if the editor loses focus while the mouse button is held.
+            if (IsDragging && !Input.GetMouseButton(0) && !Input.GetMouseButtonUp(0))
+                Cancel();
+        }
+
+        internal static bool IsDraggingIn(Scenario scenario)
+        {
+            return draggedPart != null && draggedScenario == scenario;
+        }
+
+        internal static bool IsDraggingPart(ScenPart part, Scenario scenario)
+        {
+            return IsDraggingIn(scenario) && draggedPart == part;
+        }
+
+        internal static bool IsHoverTarget(ScenPart part, Scenario scenario, out bool afterTarget)
+        {
+            afterTarget = hoverAfterTarget;
+            return hoveredTarget == part && draggedScenario == scenario;
+        }
+
+        internal static void SetHoverTarget(ScenPart target, Scenario scenario, bool afterTarget)
+        {
+            if (!IsDraggingIn(scenario) || target == draggedPart)
+                return;
+
+            hoveredTarget = target;
+            hoverAfterTarget = afterTarget;
+        }
+
         internal static void Begin(ScenPart part, Scenario scenario)
         {
             draggedPart = part;
             draggedScenario = scenario;
+            hoveredTarget = null;
+            hoverAfterTarget = false;
         }
 
         internal static void QueueDropOn(ScenPart target, Scenario scenario, bool afterTarget)
@@ -202,6 +292,8 @@ namespace ScenarioPartClipboard
         {
             draggedPart = null;
             draggedScenario = null;
+            hoveredTarget = null;
+            hoverAfterTarget = false;
             pendingTarget = null;
             pendingAfterTarget = false;
         }

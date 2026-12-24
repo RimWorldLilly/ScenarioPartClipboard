@@ -1,3 +1,7 @@
+v1.0.15
+- [개선] 드래그 중 원본 항목을 파란색으로 강조하고 놓을 위치에 금색 삽입선 표시
+- [문서] 한국어·영어 README, About 설명 및 AI 작업 가이드를 공통 문서 규칙에 맞게 정리
+
 v1.0.14
 - [빌드] GitHub Actions에서 .NET 10 Release DLL 빌드 및 Assemblies 자동 반영
 - [빌드] GitHub Actions Windows/.NET 10 Release 빌드 및 Assemblies DLL 자동 반영 워크플로 추가

@@ -5,14 +5,14 @@
   <packageId>chatgpt.scenariopartclipboard</packageId>
   <modIconPath>Textures/Lilly_64.png</modIconPath>
   <supportedVersions><li>1.7</li></supportedVersions>
-  <description>A quality-of-life tool for copying, duplicating, pasting and reordering individual scenario parts in the RimWorld scenario editor. Cloned scenario data is kept independent while game-engine objects retain their original references.
+  <description>[한국어]
+RimWorld 시나리오 편집기에서 개별 시나리오 항목을 복사, 복제, 붙여넣기 및 순서 변경할 수 있게 해 줍니다.
 
-RimWorld 시나리오 편집기에서 개별 시나리오 항목을 복사·복제·붙여넣기하고 순서를 변경하는 편의 모드입니다. 복제 데이터는 독립적으로 유지하고 게임 엔진 객체는 기존 참조를 보존합니다.
+[English]
+Copy, duplicate, paste, and reorder individual scenario parts in the RimWorld scenario editor.
 
-More details:
-https://github.com/RimWorldLilly/ScenarioPartClipboard#readme
-
-Source code:
-https://github.com/RimWorldLilly/ScenarioPartClipboard</description>
-  <modVersion IgnoreIfNoMatchingField="True">1.0.14</modVersion>
+[설명서]
+한국어: https://github.com/RimWorldLilly/ScenarioPartClipboard/blob/main/README_KO.md
+English: https://github.com/RimWorldLilly/ScenarioPartClipboard/blob/main/README.md</description>
+  <modVersion IgnoreIfNoMatchingField="True">1.0.15</modVersion>
 </ModMetaData>
