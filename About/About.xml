@@ -13,6 +13,16 @@ Copy, duplicate, paste, and reorder individual scenario parts in the RimWorld sc
 
 [설명서]
 한국어: https://github.com/RimWorldLilly/ScenarioPartClipboard/blob/main/README_KO.md
-English: https://github.com/RimWorldLilly/ScenarioPartClipboard/blob/main/README.md</description>
-  <modVersion IgnoreIfNoMatchingField="True">1.0.16</modVersion>
+English: https://github.com/RimWorldLilly/ScenarioPartClipboard/blob/main/README.md
+
+[저작권 및 라이선스]
+저작권자: Copyright (C) 2026 Lilly
+라이선스: GNU General Public License v3.0 only (GPL-3.0-only)
+라이선스 전문: https://github.com/RimWorldLilly/ScenarioPartClipboard/blob/main/LICENSE
+
+[Copyright &amp; License]
+Copyright holder: Copyright (C) 2026 Lilly
+License: GNU General Public License v3.0 only (GPL-3.0-only)
+Full license text: https://github.com/RimWorldLilly/ScenarioPartClipboard/blob/main/LICENSE</description>
+  <modVersion IgnoreIfNoMatchingField="True">1.0.17</modVersion>
 </ModMetaData>
