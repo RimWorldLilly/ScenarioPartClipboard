@@ -1,4 +1,5 @@
-v1.0.22
+v1.0.24
+- [빌드] GitHub Actions에서 .NET 10 Release DLL 빌드 및 Assemblies 자동 반영
 - [About] 저장소 GitHub 주소를 <url> 메타데이터에 추가
 
 v1.0.21
@@ -40,6 +41,7 @@ v1.0.8
 
 v1.0
 버전 입력
+
 
 
 
