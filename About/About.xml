@@ -6,23 +6,28 @@
   <modIconPath>Textures/Lilly_64.png</modIconPath>
   <supportedVersions><li>1.7</li></supportedVersions>
   <description>[한국어]
-RimWorld 시나리오 편집기에서 개별 시나리오 항목을 복사, 복제, 붙여넣기 및 순서 변경할 수 있게 해 줍니다.
+RimWorld 1.7 시나리오 편집기에서 각 시나리오 항목(Scenario Part)을 복사·붙여넣기·복제하고, 드래그로 순서를 변경하는 모드입니다. 항목별 제목줄에 Copy, Paste, Duplicate 버튼과 드래그 핸들을 추가합니다.
+
+[주요 기능]
+• Copy: 선택한 항목의 데이터를 임시 모드 내부 클립보드에 복사합니다.
+• Paste: 클립보드의 데이터를 독립된 새 시나리오 항목으로 삽입합니다.
+• Duplicate: 선택한 항목을 복제해 목록에 새 항목을 추가합니다.
+• 드래그 정렬: 항목을 끌어 다른 위치로 이동합니다. 이동 원본은 파란색으로 강조되고 삽입 위치는 금색 선으로 표시됩니다.
+• 데이터 복제: 배열, 딕셔너리, 리스트, 일반 제네릭 컬렉션 및 모드가 정의한 일반 데이터 객체를 재귀적으로 복제합니다. 순환 참조와 공유 객체 관계도 복제본 안에서 유지합니다.
+
+[복제 범위와 제한]
+Def, Thing, 컴포넌트, 맵, 월드, 팩션, Scenario 및 Unity/Verse/RimWorld 런타임 객체는 엔진 소유 객체이므로 복제하지 않고 참조를 유지합니다. 일부 컬렉션이나 쓰기 불가능한 필드는 독립 복제에 실패할 수 있으며, 실패 원인을 안내하고 Player.log에 기록합니다. 임시 클립보드는 게임 실행 중에만 유지되며 Windows 클립보드나 파일로 내보내지 않습니다.
+
+[사용 방법]
+시나리오 편집기에서 각 항목 제목줄의 Copy/Paste/Duplicate 아이콘을 사용하거나 드래그 핸들로 항목을 이동합니다. 붙여넣기는 복사한 데이터가 있을 때 사용할 수 있습니다.
 
 [English]
-Copy, duplicate, paste, and reorder individual scenario parts in the RimWorld scenario editor.
+Copy, paste, duplicate, and drag-reorder individual scenario parts in RimWorld 1.7. The mod adds per-part Copy, Paste, and Duplicate controls plus a drag handle. It recursively clones ordinary collections and mod-defined data objects while preserving cycles and shared references. Game-owned Def, Thing, map, world, faction, component, Scenario, and Unity/Verse runtime objects remain references. The in-game clipboard is temporary and is not exported to the Windows clipboard or a file. Some custom collections or read-only fields may not support independent cloning.
 
-[설명서]
-한국어: https://github.com/RimWorldLilly/ScenarioPartClipboard/blob/main/README_KO.md
-English: https://github.com/RimWorldLilly/ScenarioPartClipboard/blob/main/README.md
+More details:
+https://github.com/RimWorldLilly/ScenarioPartClipboard/blob/main/README_KO.md
 
-[저작권 및 라이선스]
-저작권자: Copyright (C) 2026 Lilly
-라이선스: GNU General Public License v3.0 only (GPL-3.0-only)
-라이선스 전문: https://github.com/RimWorldLilly/ScenarioPartClipboard/blob/main/LICENSE
-
-[Copyright &amp; License]
-Copyright holder: Copyright (C) 2026 Lilly
-License: GNU General Public License v3.0 only (GPL-3.0-only)
-Full license text: https://github.com/RimWorldLilly/ScenarioPartClipboard/blob/main/LICENSE</description>
-  <modVersion IgnoreIfNoMatchingField="True">1.0.18</modVersion>
+Source code:
+https://github.com/RimWorldLilly/ScenarioPartClipboard</description>
+  <modVersion IgnoreIfNoMatchingField="True">1.0.19</modVersion>
 </ModMetaData>
