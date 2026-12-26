@@ -1,3 +1,6 @@
+v1.0.19
+- [문서/About] 시나리오 항목 복사·붙여넣기·복제·드래그 정렬, 재귀 데이터 복제 범위, 엔진 객체 참조 유지 및 임시 클립보드 제한을 한·영 설명에 반영.
+
 v1.0.18
 - [빌드] GitHub Actions에서 .NET 10 Release DLL 빌드 및 Assemblies 자동 반영
 - [라이선스] 자체 제작 저작물에 GNU GPL v3.0 only (GPL-3.0-only) 적용 및 정식 LICENSE 전문 추가
