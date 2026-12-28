@@ -1,4 +1,5 @@
-v1.0.25
+v1.0.26
+- [빌드] GitHub Actions에서 .NET 10 Release DLL 빌드 및 Assemblies 자동 반영
 - Update
 
 v1.0.24
@@ -44,6 +45,7 @@ v1.0.8
 
 v1.0
 버전 입력
+
 
 
 
