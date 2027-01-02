@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Check out mod repository
-        if: github.event_name != 'push' || steps.build_check.outputs.should_build == 'true'
+        if: (github.event_name != 'push' || steps.build_check.outputs.should_build == 'true') && (github.event_name != 'push' || steps.build_check.outputs.should_build == 'true')
         uses: actions/checkout@v6
         with:
           fetch-depth: 0
@@ -79,7 +79,7 @@ jobs:
             Add-Content -Path $env:GITHUB_OUTPUT -Value "should_build=false" -Encoding utf8
           }
       - name: Check out RimWorldModBase reference DLLs
-        if: github.event_name != 'push' || steps.build_check.outputs.should_build == 'true'
+        if: (github.event_name != 'push' || steps.build_check.outputs.should_build == 'true') && (github.event_name != 'push' || steps.build_check.outputs.should_build == 'true')
         uses: actions/checkout@v6
         with:
           repository: RimWorldLilly/RimWorldModBase
@@ -89,13 +89,13 @@ jobs:
           persist-credentials: false
 
       - name: Set up .NET SDK 10
-        if: github.event_name != 'push' || steps.build_check.outputs.should_build == 'true'
+        if: (github.event_name != 'push' || steps.build_check.outputs.should_build == 'true') && (github.event_name != 'push' || steps.build_check.outputs.should_build == 'true')
         uses: actions/setup-dotnet@v6
         with:
           dotnet-version: "10.0.x"
 
       - name: Build mod
-        if: github.event_name != 'push' || steps.build_check.outputs.should_build == 'true'
+        if: (github.event_name != 'push' || steps.build_check.outputs.should_build == 'true') && (github.event_name != 'push' || steps.build_check.outputs.should_build == 'true')
         shell: pwsh
         env:
           MOD_DLL_PATH: "Assemblies/ScenarioPartClipboard.dll"
@@ -117,7 +117,7 @@ jobs:
           }
 
       - name: Commit changed DLL to repository
-        if: github.event_name != 'push' || steps.build_check.outputs.should_build == 'true'
+        if: (github.event_name != 'push' || steps.build_check.outputs.should_build == 'true') && (github.event_name != 'push' || steps.build_check.outputs.should_build == 'true')
         shell: pwsh
         env:
           MOD_DLL_PATH: "Assemblies/ScenarioPartClipboard.dll"
